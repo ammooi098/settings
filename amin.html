@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model - Settings</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiTW9kZWwgU2V0dGluZ3MiLCJzaG9ydF9uYW1lIjoiTW9kZWwiLCJzdGFydF91cmwiOiIvIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzAwMDAwMCIsInRoZW1lX2NvbG9yIjoiIzAwMDAwMCIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUIzYVdSMGFEMGlOakFpSUdobGFXZG9kRDBpTmpBaUlIWnBaWGRDYjNnOUlqQWdNQ0EyTUNBMk1DSWdabWxzYkQwaVptWm1JaUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lQZ29nSUR4eVpXTjBJSGRwWkhSb1BTSTJNQ0lnYUdWcFoyaDBQU0kyTUNJZ1ptbHNiRDBpSXpNek15SWdjbmc5SWpVaUlDOCtQQzl6ZG1jKyIsInNpemVzIjoiNjR4NjQiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0=">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            gap: 15px;
+            padding-top: 40px;
+        }
+
+        .back-arrow {
+            width: 24px;
+            height: 24px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .back-arrow::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%) rotate(-45deg);
+            width: 8px;
+            height: 8px;
+            border-left: 2px solid #ffffff;
+            border-bottom: 2px solid #ffffff;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 400;
+        }
+
+        .content {
+            padding: 0 20px;
+        }
+
+        .info-card {
+            background-color: #2a2a2a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            margin-bottom: 20px;
+        }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-size: 18px;
+            font-weight: 400;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            color: #999999;
+            font-weight: 300;
+        }
+
+        .home-indicator {
+            position: fixed;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 134px;
+            height: 5px;
+            background-color: #ffffff;
+            border-radius: 3px;
+            opacity: 0.3;
+        }
+
+        /* PWA Install styles */
+        .install-prompt {
+            position: fixed;
+            bottom: 60px;
+            left: 20px;
+            right: 20px;
+            background-color: #333333;
+            border-radius: 12px;
+            padding: 15px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .install-prompt.show {
+            display: flex;
+        }
+
+        .install-text {
+            font-size: 14px;
+            color: #ffffff;
+        }
+
+        .install-btn {
+            background-color: #007AFF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #999999;
+            font-size: 18px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+
+    <div class="header">
+        <div class="back-arrow"></div>
+        <div class="page-title">Model</div>
+    </div>
+
+    <div class="content">
+        <div class="info-card">
+            <div class="info-item">
+                <div class="info-label">Model</div>
+                <div class="info-value">POCO X5 PRO</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Serial number</div>
+                <div class="info-value">571/MU3ER912</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="home-indicator"></div>
+
+    <div class="install-prompt" id="installPrompt">
+        <div class="install-text">Add to Home Screen</div>
+        <div>
+            <button class="install-btn" id="installBtn">Install</button>
+            <button class="close-btn" id="closeBtn">×</button>
+        </div>
+    </div>
+
+    <script>
+        let deferredPrompt;
+        const installPrompt = document.getElementById('installPrompt');
+        const installBtn = document.getElementById('installBtn');
+        const closeBtn = document.getElementById('closeBtn');
+
+        // PWA install functionality
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installPrompt.classList.add('show');
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installPrompt.classList.remove('show');
+            }
+        });
+
+        closeBtn.addEventListener('click', () => {
+            installPrompt.classList.remove('show');
+        });
+
+        // Hide install prompt after app is installed
+        window.addEventListener('appinstalled', () => {
+            installPrompt.classList.remove('show');
+        });
+
+        // Back button functionality
+        document.querySelector('.back-arrow').addEventListener('click', () => {
+            // In a real app, this would navigate back
+            alert('Back button clicked');
+        });
+
+        // Register service worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZXZlbnQgPT4geyBldmVudC53YWl0VW50aWwoc2VsZi5za2lwV2FpdGluZygpKTsgfSk7IHNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBldmVudCA9PiB7IGV2ZW50LndhaXRVbnRpbChzZWxmLmNsaWVudHMuY2xhaW0oKSk7IH0pOyBzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgZXZlbnQgPT4geyBldmVudC5yZXNwb25kV2l0aChjYWNoZXMubWF0Y2goZXZlbnQucmVxdWVzdCkudGhlbihyZXNwb25zZSA9PiByZXNwb25zZSB8fCBmZXRjaChldmVudC5yZXF1ZXN0KSkpOyB9KTs=');
+        }
+    </script>
+</body>
+</html>
